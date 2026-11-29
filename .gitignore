@@ -1,0 +1,9 @@
+# Compiled program binaries
+/process_creation
+/output_program
+/simple_program
+
+# Object files and core dumps
+*.o
+core
+core.*
