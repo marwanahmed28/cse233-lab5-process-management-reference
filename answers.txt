@@ -1,94 +1,57 @@
-CSE233 - Lab 5: Process Management
-Answers and Code Guide
-==================================
+CSE233 Lab 5 - Answers
 
-The C source files in this project are the code examples for the lab. Each
-program can be compiled with the Makefile. The shell exercises are commands
-to run in a Linux terminal; they are not separate C programs.
+Exercise 1: Creating a process
 
-EXERCISE 1 - CREATE A PROCESS WITH fork()
------------------------------------------
-Code: process_creation.c
+The program in process_creation.c calls fork(). fork() makes a child process that starts from the same point in the program. The parent gets the child's process ID, and the child gets 0. Both print a message. Their messages can appear in either order because the operating system schedules the processes.
 
-fork() asks the operating system to create a child process. When it succeeds,
-both processes continue after the fork() call. The child receives 0 as the
-return value; the parent receives the child's process ID. A return value of
--1 means process creation failed. The program checks this error case, then
-uses getpid() to print whether the running process is the parent or child.
-The order of the two output lines can vary because the operating system
-schedules the processes independently.
+Build and run it with:
+make process_creation
+./process_creation
 
-EXERCISE 2 - START A PROCESS IN THE BACKGROUND
-----------------------------------------------
-Command: sleep 300 &
+Exercise 2: Running a job in the background
 
-The ampersand asks the shell to start sleep as a background job. The shell
-returns a prompt while the sleep process continues. Use jobs to list the
-background jobs started by that shell.
+sleep 300 &
 
-EXERCISE 3 - STOP A PROCESS
----------------------------
-1. Find the sleep process and its PID:
-   ps aux | grep sleep
-2. Ask that process to terminate:
-   kill <PID>
-3. Check the process list again:
-   ps aux | grep sleep
+The & starts sleep in the background, so the terminal prompt comes back. Use jobs to see background jobs started from that terminal.
 
-On a typical Linux system, kill with no signal specified sends SIGTERM. It
-asks the selected process to exit. In the process list, use the PID on the
-sleep row, not the PID of the grep command. The second command may still show
-grep itself; that does not mean sleep is still running.
+Exercise 3: Finding and stopping a process
 
-EXERCISE 4 - PAUSE AND RESUME A PROCESS
----------------------------------------
-Pause the selected process:
-   kill -STOP <PID>
+ps aux | grep sleep
 
-Resume it:
-   kill -CONT <PID>
+This lists processes and filters the output for the word sleep. Find the process ID (PID), then stop it with:
+kill PID
 
-SIGSTOP suspends the process until it receives a continue signal. SIGCONT
-allows it to run again. These signals change the process state; they do not
-edit the program's source code. Use the same PID for both commands.
+Replace PID with the number from the output. kill sends the normal termination signal by default. Run the ps command again to check whether the process stopped.
 
-EXERCISE 5 - THE LINKER
------------------------
-Code: file1.c and file2.c
+Exercise 4: Pausing and continuing a process
 
-file1.c defines the hello() function. file2.c declares hello() and calls it
-from main(). The command
+kill -STOP PID
+kill -CONT PID
 
-   gcc file1.c file2.c -o output_program
+STOP pauses the process. CONT lets it continue. Use the same PID in both commands.
 
-compiles the source files and links them into one executable. The linker
-resolves the reference to hello() in file2.c by finding its definition in
-file1.c. Run the result with ./output_program. If hello() is renamed or
-removed from file1.c without updating file2.c, the link step cannot resolve
-the function and reports an undefined reference.
+Exercise 5: Linking two C files
 
-EXERCISE 6 - THE LOADER
------------------------
-Code: simple_program.c
+file1.c defines hello(). file2.c calls hello() from main(). Build both files together with:
 
-Compile and run the program with:
-   gcc simple_program.c -o simple_program
-   ./simple_program
+gcc file1.c file2.c -o output_program
+./output_program
 
-The loader is the operating-system component that starts an executable. It
-maps the program into memory and transfers control to its entry point. For a
-dynamically linked executable, the system dynamic linker also loads required
-shared libraries and resolves their external symbols. The lab's command
+The compiler translates the source files, and the linker joins their compiled parts into one program. It also matches the call to hello() with the definition in file1.c. If that definition is missing, linking fails with an undefined reference error.
 
-   ldd simple_program
+Exercise 6: Running a simple program and checking libraries
 
-lists the shared-library dependencies for this executable. ldd is a
-dependency-inspection tool; it is not itself the loader. The library names
-and paths shown by ldd can differ across Linux distributions.
+Build and run the example with:
 
-MAKEFILE SHORTCUTS
-------------------
-make             Compile all three example programs.
-make run         Compile, then run each program.
-make run-loader  Run simple_program and list its shared-library dependencies.
-make clean       Remove the compiled program binaries.
+gcc simple_program.c -o simple_program
+./simple_program
+ldd simple_program
+
+The loader is the operating-system part that starts a program and places it in memory. For a dynamically linked program, the dynamic linker loads the shared libraries it needs. ldd lists the shared-library dependencies; it is a tool for checking them.
+
+Makefile commands
+
+make          builds all three programs
+make run      builds and runs them
+make run-loader runs simple_program and shows its libraries
+make clean    removes the built programs
