@@ -81,8 +81,9 @@ the current shell, `kill <PID>` requests termination, and `kill -STOP <PID>` /
 
 ## Screenshots
 
-The `screenshots/` directory contains evidence from compiling and running the
-examples. Build and run output is also available in the GitHub Actions workflow.
+[`screenshots/github-actions-build-and-run.png`](screenshots/github-actions-build-and-run.png)
+shows the compiler commands and actual output from the successful Ubuntu
+GitHub Actions run. [Open the full build and run log](https://github.com/marwanahmed28/cse233-lab5-process-management-reference/actions/runs/46300736577).
 
 ## Support
 
